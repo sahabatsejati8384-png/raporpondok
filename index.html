@@ -66,7 +66,7 @@ for(const k in db.nilai){const o=db.nilai[k];if(o.v===undefined&&[o.t,o.u,o.a].s
 db.users=db.users.filter(u=>!(u.id==='u3'&&u.u==='wali'||u.id==='u4'&&u.u==='wali2'));
 for(const[k,x]of[['VIII','الفصل الثامن المتميز (بنين)'],['IX EPI','الفصل التاسع EPI (بنين)']])if(db.kelasAr&&db.kelasAr[k]===x)delete db.kelasAr[k];
 if(db.cfg.ta==='٢٠٢٦ / ٢٠٢٧')db.cfg.ta='';if(db.cfg.legT==='TAHUN AJARAN 2026/2027')db.cfg.legT='TAHUN AJARAN';
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
+let save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
 let me=null,tab='',st={},err='';
 const ROLE={admin:'Admin',wali:'Wali Kelas'};
 const hash=t=>{let n=0;for(let i=0;i<t.length;i++)n=(n*31+t.charCodeAt(i))|0;return n};
@@ -82,7 +82,7 @@ const cls=()=>{if(me.role==='wali')return me.kelas;if(!db.kelas.includes(st.kls)
 const pick=()=>me.role==='admin'?`<div class="box noprint"><label>Kelas yang dikelola</label><select data-sel="kls">${opts(db.kelas,cls())}</select></div>`:'';
 const nm2=m=>m.nama||m.ar,clip=x=>x===''?null:Math.max(0,Math.min(100,Math.round(+x)));
 
-function login(){return `<div class="login"><div class="box"><h2>Rapor Pondok</h2><p class="muted">Masuk sebagai admin atau wali kelas.</p><form id="lf" style="margin-top:14px;display:grid;gap:10px"><div><label for="lu">Nama pengguna</label><input id="lu" autocomplete="username" required></div><div><label for="lp">Kata sandi</label><input id="lp" type="password" autocomplete="current-password" required></div><button class="btn">Masuk</button></form><div class="err">${esc(err)}</div><p class="muted" style="margin-top:8px">Akun admin awal, ketuk untuk mengisi:</p><div class="demo"><button class="btn ghost" data-a="demo" data-u="admin" data-p="admin123">Admin</button></div></div></div>`}
+function login(){return `<div class="login"><div class="box"><h2>Rapor Pondok</h2><p class="muted">Masuk sebagai admin atau wali kelas.</p><form id="lf" style="margin-top:14px;display:grid;gap:10px"><div><label for="lu">Nama pengguna</label><input id="lu" autocomplete="username" required></div><div><label for="lp">Kata sandi</label><input id="lp" type="password" autocomplete="current-password" required></div><button class="btn">Masuk</button></form><div class="err">${esc(err)}</div></div></div>`}
 
 function shell(){const tabs=TABS[me.role];if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
  return `<header class="top noprint"><div class="brand"><b>Rapor Pondok</b><small>${esc(db.cfg.pondok)}</small></div><div class="who"><span>${esc(me.nama)}<em>${ROLE[me.role]}${me.kelas?' · '+esc(me.kelas):''}</em></span><button class="btn ghost" data-a="logout">Keluar</button></div></header><nav class="tabs noprint">${tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-a="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav><main>${['nilai','kelas','santri','mapel'].includes(tab)?pick():''}${V[tab]()}</main>`}
@@ -97,8 +97,7 @@ pengguna(){return `<div class="box"><h3>Tambah akun</h3><div class="grid"><div><
 <div class="box scroll"><h3>Daftar akun</h3><table><tr><th>Nama</th><th>Pengguna</th><th>Peran</th><th></th></tr>${db.users.map(u=>`<tr><td>${esc(u.nama)}</td><td>${esc(u.u)}</td><td><span class="pill">${ROLE[u.role]}${u.kelas?' '+esc(u.kelas):''}</span></td><td>${u.id===me.id?'':delBtn('user',u.id)}</td></tr>`).join('')}</table></div>`},
 set(){const c=db.cfg,f=(k,l)=>`<div><label>${l}</label><input data-c="${k}" value="${esc(c[k])}"></div>`;return `<div class="box"><h3>Identitas rapor</h3><div class="grid">${f('majelis','Nama majelis (kop)')}${f('pondok','Nama pesantren (Latin)')}${f('pondokAr','Nama pesantren (Arab)')}${f('kota','Kota / provinsi')}${f('alamat','Alamat')}${f('ta','Tahun ajaran (tampil di rapor)')}${f('kepala','Nama mudir (Arab)')}${f('tempat','Tempat rapor (Arab)')}${f('tgl','Tanggal rapor (Arab)')}${f('smt','Semester (legger)')}${f('legAr','Judul legger: nama Arab')}${f('legJ','Judul legger: baris 2')}${f('legT','Judul legger: baris 3')}${f('kamad','Kepala madrasah (legger)')}${f('nip','NIP kepala madrasah')}${f('wakur','Wakil bidang kurikulum (legger)')}</div><div class="grid" style="margin-top:10px"><div><label>Logo kiri (maks. 400 KB)</label><input type="file" accept="image/*" data-logo="logo1"></div><div><label>Logo kanan (maks. 400 KB)</label><input type="file" accept="image/*" data-logo="logo2"></div></div><p class="muted" style="margin-top:8px">Perubahan tersimpan otomatis.</p></div>
 <div class="box"><h3>Kelas</h3><div class="grid" style="margin-bottom:10px">${db.kelas.map(k=>`<div><label>${esc(k)}: tulisan di rapor</label><input dir="auto" data-kar="${esc(k)}" value="${esc((db.kelasAr||{})[k]||'')}" placeholder="${esc(k)}"></div>`).join('')}</div><div class="grid"><div><label>Nama kelas baru</label><input id="f-kn"></div><div><label>Nama kelas (Arab)</label><input id="f-kar" dir="rtl"></div><button class="btn" data-a="addKelas">Tambah kelas</button></div></div>
-<div class="box"><h3>Impor dari legger Excel</h3><p class="muted" style="margin-bottom:8px">Pilih berkas .xlsx berformat legger (sheet “legger”: mata pelajaran di baris, santri di kolom). Semua data santri, mata pelajaran, dan nilai akan diganti. Berkas dibaca di perangkat ini dan tidak diunggah.</p><input type="file" accept=".xlsx" data-imp="1"><p class="muted" style="margin-top:8px">${esc(err)}</p></div>
-<div class="box"><h3>Reset data</h3><p class="muted" style="margin-bottom:8px">Mengembalikan semua data ke contoh awal.</p><button class="btn del" data-a="reset">Reset data contoh</button></div>`},
+<div class="box"><h3>Impor dari legger Excel</h3><p class="muted" style="margin-bottom:8px">Pilih berkas .xlsx berformat legger (sheet “legger”: mata pelajaran di baris, santri di kolom). Semua data santri, mata pelajaran, dan nilai akan diganti. Berkas dibaca di perangkat ini dan tidak diunggah.</p><input type="file" accept=".xlsx" data-imp="1"><p class="muted" style="margin-top:8px">${esc(err)}</p></div>`},
 nilai(){const kl=cls(),ms=db.mapel.filter(m=>m.kelas.includes(kl)),ss=db.santri.filter(x=>x.kelas===kl);
  if(!ms.length||!ss.length)return `<div class="box"><h3>Data belum lengkap</h3><p class="muted">Kelas ${esc(kl)} belum punya santri atau mata pelajaran. Admin dapat menambahkannya.</p></div>`;
  if(!ms.some(m=>m.id===st.nm))st.nm=ms[0].id;const m=ms.find(x=>x.id===st.nm);
@@ -184,7 +183,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='cetak'||a==='cetakLg')return cetak(b,a==='cetakLg');
  if(a==='tpl')return template();
  if(a==='sah'||a==='batal'||a==='sahSemua'){if(me.role!=='admin')return;db.sah=db.sah||{};if(a==='batal')delete db.sah[b.dataset.id];else db.santri.filter(s=>a==='sah'?s.id===b.dataset.id:s.kelas===st.rk).forEach(s=>db.sah[s.id]=hash(paper(s)))}
- if(a==='logout'){me=null;st={};err='';return render()}
+ if(a==='logout')return window.fbLogout();
  if(a==='goRapor'){st.rk=b.dataset.k;st.rs=b.dataset.id;tab='rapor';return render()}
  if(a==='tab'){tab=b.dataset.t;err='';return render()}
  if(a==='del'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Yakin hapus?';return}
@@ -196,14 +195,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='addSantri'){if(!v('f-nama'))return;db.santri.push({id:uid(),nis:v('f-nis')||'-',nama:v('f-nama'),kelas:v('f-kelas'),ar:v('f-ar')})}
  if(a==='addMapel'){const ks=[me.kelas];if(!v('f-mn'))return;db.mapel.push({id:uid(),nama:v('f-mn'),ar:v('f-ma'),grup:v('f-mk'),guru:'',kelas:ks,kkm:+v('f-kkm')||80})}
  if(a==='addUser'){err='';const u=v('f-uu');if(!v('f-un')||!u||!v('f-up'))err='Isi nama, nama pengguna, dan kata sandi.';else if(db.users.some(x=>x.u===u))err='Nama pengguna sudah dipakai.';
-  if(err)return render();db.users.push({id:uid(),nama:v('f-un'),u,p:v('f-up'),role:v('f-ur'),kelas:v('f-ur')==='admin'?'':v('f-uk')})}
+  if(err)return render();return window.fbAddUser({nama:v('f-un'),u,role:v('f-ur'),kelas:v('f-ur')==='admin'?'':v('f-uk')},v('f-up'))}
  if(a==='addKelas'){const k=v('f-kn');if(!k||db.kelas.includes(k))return;db.kelas.push(k);(db.kelasAr=db.kelasAr||{})[k]=v('f-kar')}
  if(a==='reset'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Yakin reset?';return}db=seed()}
  save();render()});
-document.addEventListener('submit',e=>{if(e.target.id!=='lf')return;e.preventDefault();
- const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value,f=db.users.find(x=>x.u===u&&x.p===p);
- if(!f){err='Nama pengguna atau kata sandi salah.';return render()}
- me=f;err='';tab='';st={};render()});
+document.addEventListener('submit',e=>{if(e.target.id!=='lf')return;e.preventDefault();tab='';st={};
+ if(!window.fbLogin){err='Firebase belum termuat. Periksa internet lalu coba lagi.';return render()}
+ window.fbLogin(document.getElementById('lu').value.trim(),document.getElementById('lp').value)});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.n){const n=clip(t.value);if(n==null)delete db.nilai[d.n];else db.nilai[d.n]={v:n};document.getElementById('pr-'+d.n).textContent=pred(n);save()}
  if(d.w){(db.wali[d.w]=db.wali[d.w]||{})[d.f]=t.type==='number'?Math.max(0,+t.value||0):t.value;save()}
@@ -219,4 +217,49 @@ document.addEventListener('change',e=>{const d=e.target.dataset;
  else if(d.sel){err='';st[d.sel]=e.target.value;render()}
  else if(d.w){(db.wali[d.w]=db.wali[d.w]||{})[d.f]=e.target.value;save()}});
 render();
+</script><script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import{getFirestore,doc,collection,setDoc,deleteDoc,deleteField,onSnapshot}from"https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyAV-EOPm3EmuWQvNgVbos7mXK8Cx0Q2NXQ",authDomain:"rapor-pondok-c51f6.firebaseapp.com",projectId:"rapor-pondok-c51f6",storageBucket:"rapor-pondok-c51f6.firebasestorage.app",messagingSenderId:"883387895030",appId:"1:883387895030:web:aa8bfdde2d732efa95b0d7"};
+const DOM='@raporpondok.app',ADMIN='admin'+DOM;
+const app=initializeApp(cfg),auth=getAuth(app),fs=getFirestore(app),auth2=getAuth(initializeApp(cfg,'buat-akun'));
+const mail=u=>u.includes('@')?u.toLowerCase():u.toLowerCase().replace(/\s+/g,'')+DOM,kid=k=>encodeURIComponent(k),copy=o=>JSON.parse(JSON.stringify(o));
+let stop=[],ready={},remote={},last={},users={},main=null;
+const fail=e=>{err='Gagal terhubung ke database: '+(e.code||e.message);me=null;render()};
+const master=()=>{const{logo1,logo2,...c}=db.cfg;return JSON.stringify({cfg:c,kelas:db.kelas,kelasAr:db.kelasAr||{},santri:db.santri,mapel:db.mapel,sah:db.sah||{}})};
+const group=()=>{const g={};db.kelas.forEach(k=>g[kid(k)]={});db.santri.forEach(s=>{for(const m of db.mapel){const key=s.id+'|'+m.id;if(db.nilai[key]&&db.nilai[key].v!=null)(g[kid(s.kelas)]=g[kid(s.kelas)]||{})[key]={v:db.nilai[key].v}}});return g};
+const bad=e=>alert('Perubahan tidak tersimpan: '+(e.code||e.message));
+save=()=>{if(!me||!ready.all)return;
+ const g=group(),own=me.role==='admin'?Object.keys({...remote,...g}):[kid(me.kelas)];
+ for(const k of own){const a=remote[k]||{},b=g[k]||{},ch={};for(const key in b)if(!a[key]||a[key].v!==b[key].v)ch[key]=b[key];for(const key in a)if(!b[key])ch[key]=deleteField();
+  if(Object.keys(ch).length){remote[k]=copy(b);setDoc(doc(fs,'nilai',k),{n:ch},{merge:true}).catch(bad)}}
+ if(me.role!=='admin')return;
+ const m=master();if(m!==last.main){last.main=m;setDoc(doc(fs,'app','data'),{j:m}).catch(bad)}
+ for(const l of['logo1','logo2'])if((db.cfg[l]||'')!==(last[l]||'')){last[l]=db.cfg[l];setDoc(doc(fs,'app',l),{d:db.cfg[l]||''}).catch(bad)}
+ const now={};for(const u of db.users){const{id,p,...d}=u;d.kelasId=d.kelas?kid(d.kelas):'';now[id]=d;if(JSON.stringify(d)!==JSON.stringify(users[id]))setDoc(doc(fs,'users',id),d).catch(bad)}
+ for(const id in users)if(!now[id])deleteDoc(doc(fs,'users',id)).catch(bad);users=now};
+const draw=()=>{const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&a.type!=='file'))return;render()};
+document.addEventListener('focusout',()=>setTimeout(()=>{if(me)draw()},150));
+function apply(u){
+ if(!(ready.main&&ready.users&&ready.nilai))return;
+ const admin=u.email===ADMIN;
+ if(main){Object.assign(db,{kelas:main.kelas,kelasAr:main.kelasAr,santri:main.santri,mapel:main.mapel,sah:main.sah});db.cfg={...main.cfg,logo1:last.logo1||'',logo2:last.logo2||''};db.nilai={};Object.values(remote).forEach(n=>Object.assign(db.nilai,copy(n)))}
+ db.users=Object.entries(users).map(([id,d])=>({id,...d}));
+ let mine=db.users.find(x=>x.id===u.uid),fresh=false;
+ if(!mine&&admin){mine={id:u.uid,nama:'Administrator',u:'admin',role:'admin',kelas:''};db.users.push(mine);fresh=true}
+ if(!mine){err='Akun ini belum terdaftar. Hubungi admin.';return signOut(auth)}
+ if(!main&&mine.role!=='admin'){err='Data belum disiapkan. Admin harus masuk lebih dulu.';return signOut(auth)}
+ me=mine;ready.all=true;if(!main){main={...JSON.parse(master())};save()}else if(fresh)save();draw()}
+onAuthStateChanged(auth,u=>{stop.forEach(f=>f());stop=[];ready={};remote={};last={};users={};main=null;
+ if(!u){me=null;st={};return render()}
+ const opt={includeMetadataChanges:true};
+ stop.push(onSnapshot(doc(fs,'app','data'),opt,s=>{if(!s.exists()&&s.metadata.fromCache)return;if(s.exists()){last.main=s.data().j;main=JSON.parse(last.main)}ready.main=true;apply(u)},fail));
+ for(const l of['logo1','logo2'])stop.push(onSnapshot(doc(fs,'app',l),s=>{if(s.exists()){last[l]=s.data().d;db.cfg[l]=last[l];if(ready.all)draw()}},fail));
+ stop.push(onSnapshot(collection(fs,'users'),opt,s=>{if(s.metadata.fromCache&&!ready.users)return;users={};s.forEach(d=>users[d.id]=d.data());ready.users=true;apply(u)},fail));
+ stop.push(onSnapshot(collection(fs,'nilai'),opt,s=>{if(s.metadata.fromCache&&!ready.nilai)return;remote={};s.forEach(d=>remote[d.id]=d.data().n||{});ready.nilai=true;apply(u)},fail))});
+window.fbLogin=(u,p)=>{err='';signInWithEmailAndPassword(auth,mail(u),p).catch(()=>{err='Nama pengguna atau kata sandi salah.';render()})};
+window.fbLogout=()=>{err='';signOut(auth)};
+window.fbAddUser=async(d,p)=>{try{const r=await createUserWithEmailAndPassword(auth2,mail(d.u),p);await signOut(auth2);db.users.push({id:r.user.uid,...d});err='';save()}
+ catch(e){err=e.code==='auth/email-already-in-use'?'Nama pengguna sudah pernah dipakai.':e.code==='auth/weak-password'?'Kata sandi minimal 6 karakter.':'Gagal membuat akun: '+e.code}render()};
 </script></body></html>
