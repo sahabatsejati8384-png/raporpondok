@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>RDM Rapor Pondok</title>
+<meta name="claude:search" content="Aplikasi rapor digital pondok pesantren (RDM) untuk admin dan wali kelas. Wali kelas mengisi nilai secara langsung. Admin mengelola data, memeriksa legger, dan mengesahkan rapor untuk dicetak. Tampilan hijau teal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Amiri:wght@400;700&display=swap">
+<style>
+:root{--bg:#eef3f2;--surf:#fff;--ink:#14282a;--mute:#5d7274;--line:#d5e0df;--pri:#0f5552;--pri2:#e0efed;--gold:#b5832a;--bad:#b3392f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b1b;--surf:#172626;--ink:#e6efee;--mute:#92a9a8;--line:#2a3f3f;--pri:#4fb3ad;--pri2:#1c3534;--gold:#d9ac55;--bad:#ef7c71;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b1b;--surf:#172626;--ink:#e6efee;--mute:#92a9a8;--line:#2a3f3f;--pri:#4fb3ad;--pri2:#1c3534;--gold:#d9ac55;--bad:#ef7c71;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:16px;margin:0 0 8px}p{margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background:var(--pri);color:#fff}
+.brand b{font-size:18px;display:block;line-height:1.2}.brand small{opacity:.8}
+.who{display:flex;align-items:center;gap:10px;text-align:right;font-size:13px}.who em{display:block;font-style:normal;opacity:.8}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 12px 0;background:var(--surf);border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;color:var(--mute);padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--pri);border-color:var(--gold)}
+main{max-width:980px;margin:0 auto;padding:16px}
+.box{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.muted{color:var(--mute);font-size:13px}
+.btn{border:0;border-radius:8px;background:var(--pri);color:#fff;font:inherit;font-weight:600;padding:9px 16px;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid currentColor}.btn.del{background:none;color:var(--bad);border:1px solid var(--bad);padding:4px 10px;font-size:13px}
+.btn.del.sure{background:var(--bad);color:#fff}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute)}
+td input{width:72px;text-align:center}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--pri2);color:var(--pri);font-size:12px;font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:4px;margin-right:10px;font-weight:400}.chk input{width:auto}
+.login{max-width:380px;margin:8vh auto;padding:0 16px}.login .box{padding:22px}
+.demo{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.demo button{font-size:13px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.paper{background:#fff;color:#111;border:1px solid #bbb;padding:26px;max-width:760px;margin:0 auto;font-size:14px}
+.paper th,.paper td{border:1px solid #999;color:#111;padding:6px 8px}.paper th{background:#eee}.paper td input{width:auto}
+.paper .head{text-align:center;border-bottom:3px double #111;padding-bottom:10px;margin-bottom:12px}
+.paper .ar{font-family:Amiri,serif;font-size:26px;line-height:1.3}
+.paper .info{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin-bottom:12px}
+.paper .sign{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center;margin-top:28px}.paper .sign div{padding-top:56px}
+.rp{direction:rtl;font-family:Amiri,"Times New Roman",serif;font-size:15px;padding:18px}.rp .kop{display:flex;align-items:center;gap:10px;direction:ltr;text-align:center;border-bottom:1px solid #444;padding-bottom:6px}.rp .kop img,.rp .kop i{width:64px;height:64px;object-fit:contain;flex:none}.rp .mid{flex:1}.rp .lt{font-family:Figtree,sans-serif}.rp th{background:#0aa5e5;color:#000;font-size:15px;text-align:center}.rp td{font-size:15px}.rp .c{text-align:center}.rp .g td{font-weight:700}.rp .info{font-size:15px;margin-top:10px}.rp .sign{grid-template-columns:repeat(3,1fr)}.sticky{position:sticky;left:0;background:var(--surf);min-width:150px;white-space:nowrap}.lg td input{width:56px;padding:4px}.lg th,.lg td{white-space:nowrap;text-align:center}.lg .sticky{text-align:right}.lg .nm{font-size:11px;padding:2px 4px;max-width:76px;white-space:normal;line-height:1.2;font-family:Amiri,serif}.lg td b{font-family:Arial,sans-serif;font-size:14px}.lgsign{display:flex;justify-content:space-around;text-align:center;margin-top:0}.lg .ln{font-size:11px;font-weight:600;color:var(--ink);white-space:normal;max-width:76px;line-height:1.2}
+@media print{.paper.draft{display:none}body{background:#fff}.noprint,.top,.tabs{display:none!important}main{padding:0}.paper{border:0;max-width:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head>
+<body><div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script>
+const K='rdm-rapor-pondok-v2',uid=()=>Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function seed(){
+ const d={cfg:{majelis:'MAJELIS PENDIDIKAN DASAR MENENGAH DAN PENDIDIKAN NON FORMAL MUHAMMADIYAH',pondok:'PESANTREN INTERNASIONAL KAUMAN MUHAMMADIYAH',pondokAr:'المعهد العالمي كومان محمدية بادنج بانجنج سومطرى الغربية',kota:'PADANGPANJANG - SUMATERA BARAT',alamat:'Jl. Rl. Dt. Sinaro Panjang No.28, Kel. Tanah Pak Lambik, Kec. Padang Panjang Timur, Kota Padang Panjang, Kode Pos. 27121, Telp. (0752) 83421',ta:'',kepala:'',tempat:'بادنج بانجنج',tgl:'١٧ ديسمبر ٢٠٢٦',logo1:'',logo2:'',smt:'Ganjil',legAr:'معهد محمدية كومان بادنج بانجانج سومطرى الغربية',legJ:'REKAPITULASI NILAI PONDOK PESANTREN KAUMAN SEMESTER GANJIL',legT:'TAHUN AJARAN',kamad:'',nip:'',wakur:''},
+ kelas:['VIII','IX EPI'],kelasAr:{},
+ users:[{id:'u1',nama:'Administrator',u:'admin',p:'admin123',role:'admin',kelas:''}],
+ santri:[],mapel:[],nilai:{},wali:{}};
+ [['الاسلام',['القرآن و علم التفسير|Al-Quran & Tafsir','التوحيد|Tauhid','الفقه|Fiqih','الحديث|Hadis','الأخلاق|Akhlak','تاريخ الإسلامية|Sejarah Islam']],['اللغة العربية',['القراءة|Qiraah','المحادثة|Muhadatsah','الكتابة|Kitabah','الإستماع|Istima']],['English',['Reading|Reading','Speaking|Speaking','Writing|Writing','Listening|Listening']],['',['الدعوة|Dakwah','تحفيظ القرآن|Tahfidz Al-Quran','علم محمدية|Kemuhammadiyahan']]].forEach(g=>g[1].forEach(s=>{const[a,n]=s.split('|'),i=d.mapel.length;d.mapel.push({id:'m'+i,grup:g[0],ar:a,nama:n,guru:i%2?'u3':'u2',kelas:['VIII','IX EPI'],kkm:80})}));
+ return d}
+let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!db)db=seed();db.users=db.users.filter(u=>u.role==='wali'||u.role==='admin');if(!db.users.some(u=>u.role==='admin'))db.users.unshift(seed().users[0]);
+for(const k in db.nilai){const o=db.nilai[k];if(o.v===undefined&&[o.t,o.u,o.a].some(x=>x!=null&&x!==''))db.nilai[k]={v:Math.round((+o.t||0)*.3+(+o.u||0)*.3+(+o.a||0)*.4)}}
+['Muhammad Rizki','Abdullah Faqih','Zaid Maulana','Hasan Basri','Ali Munawar','Umar Hakim'].forEach((n,i)=>{const id='s'+i,x=db.santri.find(s=>s.id===id&&s.nama===n&&s.nis==='202600'+(i+1));if(!x)return;db.santri=db.santri.filter(s=>s!==x);delete db.wali[id];if(db.sah)delete db.sah[id];for(const k in db.nilai)if(k.startsWith(id+'|'))delete db.nilai[k]});
+db.users=db.users.filter(u=>!(u.id==='u3'&&u.u==='wali'||u.id==='u4'&&u.u==='wali2'));
+for(const[k,x]of[['VIII','الفصل الثامن المتميز (بنين)'],['IX EPI','الفصل التاسع EPI (بنين)']])if(db.kelasAr&&db.kelasAr[k]===x)delete db.kelasAr[k];
+if(db.cfg.ta==='٢٠٢٦ / ٢٠٢٧')db.cfg.ta='';if(db.cfg.legT==='TAHUN AJARAN 2026/2027')db.cfg.legT='TAHUN AJARAN';
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
+let me=null,tab='',st={},err='';
+const ROLE={admin:'Admin',wali:'Wali Kelas'};
+const hash=t=>{let n=0;for(let i=0;i<t.length;i++)n=(n*31+t.charCodeAt(i))|0;return n};
+const isSah=s=>(db.sah||{})[s.id]===hash(paper(s));
+const sahBar=(s,ss)=>{const ok=isSah(s);return `<div class="box noprint"><p style="margin-bottom:8px"><span class="pill">${ok?'Disahkan, siap dicetak':'Belum disahkan'}</span> ${ss.filter(isSah).length} dari ${ss.length} rapor di kelas ini sudah disahkan.</p>${ok?'<button class="btn" data-a="cetak">Cetak rapor</button> ':''}${me.role==='admin'?`<button class="btn" data-a="${ok?'batal':'sah'}" data-id="${s.id}">${ok?'Batalkan pengesahan':'Sahkan rapor ini'}</button> <button class="btn" data-a="sahSemua">Sahkan semua di kelas</button>`:''}</div>`};
+const TABS={admin:[['legger','Legger'],['rapor','Rapor'],['santri','Santri'],['mapel','Mapel & KKM'],['pengguna','Wali Kelas'],['set','Pengaturan']],wali:[['nilai','Input Nilai'],['legger','Legger'],['rapor','Rapor']]};
+const na=v=>!v||v.v==null||v.v===''?null:+v.v;
+const pred=n=>n==null?'-':n>=90?'Mumtaz':n>=80?'Jayyid Jiddan':n>=70?'Jayyid':'Maqbul';
+const uname=id=>(db.users.find(u=>u.id===id)||{}).nama||'-';
+const opts=(arr,sel)=>arr.map(a=>{const[v,l]=Array.isArray(a)?a:[a,a];return `<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`}).join('');
+const myKelas=()=>me.role==='wali'?[me.kelas]:db.kelas;
+const cls=()=>{if(me.role==='wali')return me.kelas;if(!db.kelas.includes(st.kls))st.kls=db.kelas[0];return st.kls};
+const pick=()=>me.role==='admin'?`<div class="box noprint"><label>Kelas yang dikelola</label><select data-sel="kls">${opts(db.kelas,cls())}</select></div>`:'';
+const nm2=m=>m.nama||m.ar,clip=x=>x===''?null:Math.max(0,Math.min(100,Math.round(+x)));
+
+function login(){return `<div class="login"><div class="box"><h2>Rapor Pondok</h2><p class="muted">Masuk sebagai admin atau wali kelas.</p><form id="lf" style="margin-top:14px;display:grid;gap:10px"><div><label for="lu">Nama pengguna</label><input id="lu" autocomplete="username" required></div><div><label for="lp">Kata sandi</label><input id="lp" type="password" autocomplete="current-password" required></div><button class="btn">Masuk</button></form><div class="err">${esc(err)}</div><p class="muted" style="margin-top:8px">Akun admin awal, ketuk untuk mengisi:</p><div class="demo"><button class="btn ghost" data-a="demo" data-u="admin" data-p="admin123">Admin</button></div></div></div>`}
+
+function shell(){const tabs=TABS[me.role];if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
+ return `<header class="top noprint"><div class="brand"><b>Rapor Pondok</b><small>${esc(db.cfg.pondok)}</small></div><div class="who"><span>${esc(me.nama)}<em>${ROLE[me.role]}${me.kelas?' · '+esc(me.kelas):''}</em></span><button class="btn ghost" data-a="logout">Keluar</button></div></header><nav class="tabs noprint">${tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-a="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav><main>${['nilai','kelas','santri','mapel'].includes(tab)?pick():''}${V[tab]()}</main>`}
+
+const delBtn=(t,id)=>`<button class="btn del" data-a="del" data-t="${t}" data-id="${id}">Hapus</button>`;
+const V={
+santri(){return `<div class="box"><h3>Tambah santri</h3><div class="grid"><div><label>NIS</label><input id="f-nis"></div><div><label>Nama lengkap</label><input id="f-nama"></div><div><label>Nama Arab (untuk rapor)</label><input id="f-ar" dir="rtl"></div><div><label>Kelas</label><select id="f-kelas">${opts([cls()])}</select></div><button class="btn" data-a="addSantri">Simpan santri</button></div></div>
+<div class="box scroll"><h3>Daftar santri kelas ${esc(cls())}</h3><table><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th></th></tr>${db.santri.filter(s=>s.kelas===cls()).map(s=>`<tr><td>${esc(s.nis)}</td><td>${esc(s.nama)}</td><td><span class="pill">${esc(s.kelas)}</span></td><td>${delBtn('santri',s.id)}</td></tr>`).join('')||'<tr><td colspan=4 class="muted">Belum ada santri. Tambahkan lewat formulir di atas.</td></tr>'}</table></div>`},
+mapel(){const gs=db.users.filter(u=>u.role!=='admin');return `<div class="box"><h3>Tambah mata pelajaran</h3><div class="grid"><div><label>Nama mapel</label><input id="f-mn"></div><div><label>Nama Arab (untuk rapor)</label><input id="f-ma" dir="rtl"></div><div><label>Kelompok mapel (Arab)</label><input id="f-mk" dir="rtl" placeholder="mis. الاسلام"></div><div><label>KKM</label><input id="f-kkm" type="number" value="80"></div></div><button class="btn" data-a="addMapel">Simpan mapel</button></div>
+<div class="box scroll"><h3>Daftar mata pelajaran</h3><table><tr><th>Mapel</th><th>Kelas</th><th>KKM</th><th></th></tr>${db.mapel.filter(m=>m.kelas.includes(cls())).map(m=>`<tr><td>${esc(m.nama)}</td><td>${esc(m.kelas.join(', '))}</td><td><input type="number" min="0" max="100" aria-label="KKM" data-kkm="${m.id}" value="${m.kkm}"></td><td>${delBtn('mapel',m.id)}</td></tr>`).join('')||'<tr><td colspan=5 class="muted">Belum ada mapel.</td></tr>'}</table></div>`},
+pengguna(){return `<div class="box"><h3>Tambah akun</h3><div class="grid"><div><label>Nama</label><input id="f-un"></div><div><label>Nama pengguna</label><input id="f-uu"></div><div><label>Kata sandi</label><input id="f-up"></div><div><label>Peran</label><select id="f-ur">${opts([['wali','Wali Kelas'],['admin','Admin']])}</select></div><div><label>Kelas (wali kelas)</label><select id="f-uk">${opts(db.kelas)}</select></div></div><div class="err" id="uerr">${esc(err)}</div><button class="btn" data-a="addUser">Simpan pengguna</button></div>
+<div class="box scroll"><h3>Daftar akun</h3><table><tr><th>Nama</th><th>Pengguna</th><th>Peran</th><th></th></tr>${db.users.map(u=>`<tr><td>${esc(u.nama)}</td><td>${esc(u.u)}</td><td><span class="pill">${ROLE[u.role]}${u.kelas?' '+esc(u.kelas):''}</span></td><td>${u.id===me.id?'':delBtn('user',u.id)}</td></tr>`).join('')}</table></div>`},
+set(){const c=db.cfg,f=(k,l)=>`<div><label>${l}</label><input data-c="${k}" value="${esc(c[k])}"></div>`;return `<div class="box"><h3>Identitas rapor</h3><div class="grid">${f('majelis','Nama majelis (kop)')}${f('pondok','Nama pesantren (Latin)')}${f('pondokAr','Nama pesantren (Arab)')}${f('kota','Kota / provinsi')}${f('alamat','Alamat')}${f('ta','Tahun ajaran (tampil di rapor)')}${f('kepala','Nama mudir (Arab)')}${f('tempat','Tempat rapor (Arab)')}${f('tgl','Tanggal rapor (Arab)')}${f('smt','Semester (legger)')}${f('legAr','Judul legger: nama Arab')}${f('legJ','Judul legger: baris 2')}${f('legT','Judul legger: baris 3')}${f('kamad','Kepala madrasah (legger)')}${f('nip','NIP kepala madrasah')}${f('wakur','Wakil bidang kurikulum (legger)')}</div><div class="grid" style="margin-top:10px"><div><label>Logo kiri (maks. 400 KB)</label><input type="file" accept="image/*" data-logo="logo1"></div><div><label>Logo kanan (maks. 400 KB)</label><input type="file" accept="image/*" data-logo="logo2"></div></div><p class="muted" style="margin-top:8px">Perubahan tersimpan otomatis.</p></div>
+<div class="box"><h3>Kelas</h3><div class="grid" style="margin-bottom:10px">${db.kelas.map(k=>`<div><label>${esc(k)}: tulisan di rapor</label><input dir="auto" data-kar="${esc(k)}" value="${esc((db.kelasAr||{})[k]||'')}" placeholder="${esc(k)}"></div>`).join('')}</div><div class="grid"><div><label>Nama kelas baru</label><input id="f-kn"></div><div><label>Nama kelas (Arab)</label><input id="f-kar" dir="rtl"></div><button class="btn" data-a="addKelas">Tambah kelas</button></div></div>
+<div class="box"><h3>Impor dari legger Excel</h3><p class="muted" style="margin-bottom:8px">Pilih berkas .xlsx berformat legger (sheet “legger”: mata pelajaran di baris, santri di kolom). Semua data santri, mata pelajaran, dan nilai akan diganti. Berkas dibaca di perangkat ini dan tidak diunggah.</p><input type="file" accept=".xlsx" data-imp="1"><p class="muted" style="margin-top:8px">${esc(err)}</p></div>
+<div class="box"><h3>Reset data</h3><p class="muted" style="margin-bottom:8px">Mengembalikan semua data ke contoh awal.</p><button class="btn del" data-a="reset">Reset data contoh</button></div>`},
+nilai(){const kl=cls(),ms=db.mapel.filter(m=>m.kelas.includes(kl)),ss=db.santri.filter(x=>x.kelas===kl);
+ if(!ms.length||!ss.length)return `<div class="box"><h3>Data belum lengkap</h3><p class="muted">Kelas ${esc(kl)} belum punya santri atau mata pelajaran. Admin dapat menambahkannya.</p></div>`;
+ if(!ms.some(m=>m.id===st.nm))st.nm=ms[0].id;const m=ms.find(x=>x.id===st.nm);
+ return `<div class="box"><div class="grid"><div><label>Mata pelajaran</label><select data-sel="nm">${opts(ms.map(x=>[x.id,nm2(x)]),st.nm)}</select></div><p class="muted">Isi satu nilai per santri. KKM ${m.kkm}. Tersimpan otomatis.</p></div></div>
+<div class="box scroll"><table><tr><th>Santri</th><th>Nilai</th><th>Predikat</th></tr>${ss.map(x=>{const k=x.id+'|'+m.id,n=na(db.nilai[k]);return `<tr><td>${esc(x.nama)}</td><td><input type="number" min="0" max="100" data-n="${k}" value="${n??''}"></td><td id="pr-${k}">${pred(n)}</td></tr>`}).join('')}</table></div>`},
+kelas(){const ss=db.santri.filter(s=>s.kelas===me.kelas);
+ return `<p class="muted" style="margin-bottom:10px">Kelas ${esc(me.kelas)}. Tersimpan otomatis.</p><div class="cards">${ss.map(s=>`<div class="box"><h3>${esc(s.nama)}</h3><div style="margin-top:8px"><label>Catatan wali kelas</label><textarea rows="2" data-w="${s.id}" data-f="catatan">${esc((db.wali[s.id]||{}).catatan||'')}</textarea></div></div>`).join('')||'<div class="box muted">Belum ada santri di kelasmu.</div>'}</div>`},
+legger(){const ks=myKelas();if(!ks.includes(st.lk))st.lk=ks[0];const c=db.cfg,adm=me.role==='wali';
+ const ss=db.santri.filter(s=>s.kelas===st.lk),ms=db.mapel.filter(m=>m.kelas.includes(st.lk)),L=LAY(ms),N=ss.length;
+ const sc=(s,m)=>na(db.nilai[s.id+'|'+m.id]),T=ss.map(s=>ms.reduce((a,m)=>a+(sc(s,m)||0),0)),C=ss.map(s=>ms.filter(m=>sc(s,m)!=null).length),A=ss.map((s,i)=>C[i]?T[i]/C[i]:0);
+ const cell=(s,m)=>{const k=s.id+'|'+m.id,n=sc(s,m);return adm?`<td><input type="number" min="0" max="100" data-lg="${k}" value="${n??''}"></td>`:`<td><b>${n??''}</b></td>`};
+ const body=L.map(r=>r.h?`<tr><td><b>${r.l}</b></td><td class="sticky" dir="rtl"><b style="font-size:15px">${esc(r.h)}</b></td><td colspan="${N}"></td></tr>`:`<tr><td>${r.l}</td><td class="sticky" dir="rtl">${r.top?'<b>'+esc(r.m.ar||r.m.nama)+'</b>':esc(r.m.ar||r.m.nama)}</td>${ss.map(s=>cell(s,r.m)).join('')}</tr>`).join('');
+ const foot=(l,f)=>`<tr><td colspan="2" class="sticky" dir="rtl"><b>${l}</b></td>${ss.map((s,i)=>`<td><b>${f(i)}</b></td>`).join('')}</tr>`;
+ const hd=ss.map(s=>`<th><button class="btn ghost nm" title="${esc(s.nama)}" data-a="goRapor" data-k="${esc(s.kelas)}" data-id="${s.id}">${esc(s.ar||s.nama)}</button></th>`).join('');
+ return `<div class="noprint" style="margin-bottom:14px"><button class="btn" data-a="cetakLg">Cetak legger</button></div><div class="box noprint"><div class="grid"><div><label>Kelas</label><select data-sel="lk">${opts(ks,st.lk)}</select></div><p class="muted">Legger dan rapor memakai data nilai yang sama. ${adm?'Ubah angka untuk mengoreksi nilai; rapor ikut berubah. ':''}Ketuk nama santri untuk membuka rapornya. Jumlah, rata-rata, dan peringkat dihitung otomatis dari semua mata pelajaran.</p></div></div>
+<div class="box" style="text-align:center"><div dir="rtl" style="font:700 20px Amiri,serif">${esc(c.legAr)}</div><b>${esc(c.legJ)}</b><br><b>${esc(c.legT)}</b><div dir="rtl" style="margin-top:6px">فصل : <b>${st.lk==='VIII'?'':esc(st.lk)}</b> &nbsp;&nbsp; نصف السنة : <b>${esc(c.smt)}</b></div></div>
+<div class="box scroll lg"><table><tr><th></th><th></th>${ss.map(s=>`<th class="ln">${esc(s.nama)}</th>`).join('')}</tr><tr><th>No</th><th class="sticky" style="text-align:center">Mata Pelajaran</th>${hd}</tr><tr><th></th><th></th>${ss.map(()=>'<th>Kog</th>').join('')}</tr>${body}${foot('جملة',i=>T[i])}${foot('معدل',i=>Math.round(A[i]))}${foot('مستوا',i=>A.filter(x=>x>A[i]+1e-9).length+1)}</table></div>
+<div class="box lgsign"><div>Mengetahui,<br>Kepala Madrasah<br><br><br><b>${esc(c.kamad)}</b><br>${esc(c.nip)}</div><div>Wakil Bidang Kurikulum,<br><br><br><br><b>${esc(c.wakur)}</b></div></div>`},
+rapor(){const ks=myKelas();if(!ks.includes(st.rk))st.rk=ks[0];
+ const ss=db.santri.filter(s=>s.kelas===st.rk);if(!ss.some(s=>s.id===st.rs))st.rs=(ss[0]||{}).id;
+ const s=ss.find(x=>x.id===st.rs);
+ return `<div class="box noprint"><div class="grid">${me.role==='admin'?`<div><label>Kelas</label><select data-sel="rk">${opts(ks,st.rk)}</select></div>`:''}<div><label>Santri</label><select data-sel="rs">${opts(ss.map(x=>[x.id,x.nama]),st.rs)}</select></div></div><p class="muted" style="margin-top:8px">Tombol cetak mengunduh file yang bisa dibuka lalu dicetak atau disimpan sebagai PDF.</p></div>${s?sahBar(s,ss)+(isSah(s)?paper(s):paper(s).replace('class="paper rp"','class="paper rp draft"')):'<div class="box muted noprint">Belum ada santri di kelas ini. Berikut format rapor kosong.</div>'+paper({id:'',nis:'',nama:'',kelas:st.rk}).replace('class="paper rp"','class="paper rp draft"')}`}
+};
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),LET=['أ','ب','ج','د','هـ','و'];
+const LAY=ms=>{const o=[];let gi=0,n=0,pg=null;ms.forEach(m=>{if(m.lbl){o.push({l:m.lbl,m,top:1});pg=null;return}const g=m.grup||'';if(g!==pg){pg=g;n=0;if(g)o.push({l:m.gl||LET[gi++]||'',h:g})}n++;o.push({l:(!g&&['د','هـ','ف'][n-1])||AR(n),m})});return o};
+function paper(s){const c=db.cfg,wk=db.users.find(u=>u.role==='wali'&&u.kelas===s.kelas);
+ const ms=db.mapel.filter(m=>m.kelas.includes(s.kelas)),gs=[...new Set(ms.map(m=>m.grup||''))],sc=(x,m)=>na(db.nilai[x.id+'|'+m.id]);
+ const tot=x=>ms.reduce((a,m)=>a+(sc(x,m)||0),0),T=tot(s),cnt=ms.filter(m=>sc(s,m)!=null).length,avg=cnt?(T/cnt).toFixed(2):'-';
+ const rank=db.santri.filter(x=>x.kelas===s.kelas&&tot(x)>T).length+1,logo=k=>c[k]?`<img src="${c[k]}" alt="">`:'<i></i>';
+ const rows=LAY(ms).map(r=>r.h?`<tr class="g"><td class="c">${r.l}</td><td>${esc(r.h)}</td><td></td><td></td></tr>`:`<tr${r.top?' class="g"':''}><td class="c">${r.l}</td><td>${esc(r.m.ar||r.m.nama)}</td><td class="c">${AR(r.m.kkm)}</td><td class="c">${sc(s,r.m)==null?'':AR(sc(s,r.m))}</td></tr>`).join('');
+ return `<div class="paper rp"><div class="lt" style="direction:ltr;text-align:center;font-size:11px;margin-bottom:4px">${esc(c.majelis)}</div><div class="kop">${logo('logo1')}<div class="mid"><div style="font-size:22px;color:#3b7ddd">${esc(c.pondokAr)}</div><b class="lt" style="font-size:17px;color:#f59a00">${esc(c.pondok)}</b><div class="lt" style="font-size:12px;color:#3b7ddd">${esc(c.kota)}</div></div>${logo('logo2')}</div><div class="lt" style="direction:ltr;text-align:center;font-size:9px;margin-top:3px">${esc(c.alamat)}</div>
+<div class="info"><div>الاسم : <b>${esc(s.ar||s.nama)}</b></div><div>الفصل : ${esc((db.kelasAr||{})[s.kelas]||s.kelas)}</div><div>رقم القيد : ${AR(s.nis)}</div><div>العام الدراسي : ${esc(c.ta)}</div></div>
+<table><tr><th style="width:12%">رقم</th><th>المواد الدراسية</th><th style="width:22%">الدرجة الصغرى</th><th style="width:22%">المعرفي</th></tr>${rows}<tr><td></td><td class="c">جملة</td><td></td><td class="c">${s.id?AR(T):''}</td></tr><tr><td></td><td class="c">معدل</td><td></td><td class="c">${s.id?avg:''}</td></tr><tr><td></td><td class="c">مستوى</td><td></td><td class="c">${s.id?AR(rank):''}</td></tr></table>
+<div style="margin-top:14px">${esc(c.tempat)} ,${esc(c.tgl)}</div><div class="sign"><div>ولي الطالب</div><div>ولي الفصل<br><br><b>${esc(wk?wk.nama:'')}</b></div><div>مدير المعهد<br><br><b>${esc(c.kepala)}</b></div></div></div>`}
+async function template(){if(!window.XLSX){err='Pustaka Excel belum termuat.';return render()}
+ const kl=cls(),ms=db.mapel.filter(m=>m.kelas.includes(kl)),n=ms.length+3,rows=[['TEMPLATE INPUT NILAI'],[db.cfg.pondok],['Kelas: '+kl+(db.cfg.ta?'   |   Tahun ajaran: '+db.cfg.ta:'')],['Isi nilai 0–100 pada kolom mata pelajaran. Jangan ubah judul kolom.'],[],['No','NIS','Nama',...ms.map(nm2)],...db.santri.filter(x=>x.kelas===kl).map((x,i)=>[i+1,String(x.nis),x.nama,...ms.map(m=>na(db.nilai[x.id+'|'+m.id])??'')])];
+ const ws=XLSX.utils.aoa_to_sheet(rows),line={style:'thin',color:{rgb:'808080'}};
+ ws['!cols']=[{wch:5},{wch:14},{wch:30},...ms.map(()=>({wch:15}))];ws['!merges']=[0,1,2,3].map(r=>({s:{r,c:0},e:{r,c:n-1}}));ws['!rows']=[{hpt:22},{},{},{},{},{hpt:34}];
+ rows.forEach((row,r)=>{if(r<4){const c=ws[XLSX.utils.encode_cell({r,c:0})];if(c)c.s={font:{bold:r<3,italic:r===3,sz:r?11:15},alignment:{horizontal:'center'}};return}if(r<5)return;
+  for(let i=0;i<n;i++){const c=ws[XLSX.utils.encode_cell({r,c:i})];if(!c)continue;c.s={border:{top:line,bottom:line,left:line,right:line},alignment:{vertical:'center',horizontal:r>5&&i===2?'left':'center',wrapText:r===5}};
+   if(r===5){c.s.font={bold:true,color:{rgb:'FFFFFF'}};c.s.fill={fgColor:{rgb:'0F5552'}}}else if(i<3)c.s.fill={fgColor:{rgb:'EEF3F2'}}}});
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'nilai');const filename='nilai-'+kl.replace(/\W+/g,'-')+'.xlsx';
+ try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename,data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])})}else XLSX.writeFile(wb,filename)}
+ catch(e){err='Template tidak jadi diunduh.';render()}}
+async function cetak(btn,legger){const el=document.querySelector('main').cloneNode(true);el.querySelectorAll('.noprint').forEach(x=>x.remove());
+ el.querySelectorAll('input').forEach(i=>i.replaceWith(i.value));el.querySelectorAll('button').forEach(x=>x.replaceWith(x.textContent));
+ const css=[...document.querySelectorAll('style')].map(x=>x.textContent).find(t=>t.includes('.paper'));
+ const doc='<!doctype html><html lang="id" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+(legger?'Legger':'Rapor')+'</title><style>'+css+'*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 '+(legger?'landscape':'portrait')+';margin:10mm}@media print{.box{border:0;padding:0}.scroll{overflow:visible}.sticky{position:static}'+(legger?'.lg{zoom:.7}':'.paper{zoom:.85;padding:0}')+'}</style></head><body><div class="noprint" style="text-align:center;padding:10px"><button class="btn" onclick="window.print()">Cetak / Simpan PDF</button></div><main>'+el.innerHTML+'</main></body></html>';
+ try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:(legger?'legger':'rapor')+'.html',data:doc});btn.textContent='Terunduh. Buka file lalu cetak'}
+  else{const w=window.open('');w.document.write(doc);w.document.close()}}
+ catch(e){btn.textContent='Gagal mengunduh. Coba buka di browser'}}
+function importNilai(f){if(!f)return;if(!window.XLSX){err='Pustaka Excel belum termuat.';return render()}
+ const kl=cls(),r=new FileReader();r.onload=()=>{try{
+  const csv=/\.csv$/i.test(f.name),wb=XLSX.read(csv?new TextDecoder().decode(r.result):r.result,{type:csv?'string':'array',raw:csv});
+  const a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),low=x=>String(x??'').trim().toLowerCase(),hr=Math.max(0,a.findIndex(row=>row.some(c=>['nis','nama'].includes(low(c))))),h=(a[hr]||[]).map(low);
+  const iN=h.indexOf('nis'),iM=h.indexOf('nama'),ms=db.mapel.filter(m=>m.kelas.includes(kl)),cols=h.map((x,i)=>[i,ms.find(m=>low(nm2(m))===x)]).filter(c=>c[1]);
+  if((iN<0&&iM<0)||!cols.length){err='Gagal: judul kolom harus berisi NIS atau Nama dan nama mata pelajaran. Gunakan template.';return render()}
+  const ss=db.santri.filter(x=>x.kelas===kl);let ok=0,bad=0;const miss=[];
+  a.slice(hr+1).forEach(row=>{const nis=low(row[iN]),nama=low(row[iM]);if(!nis&&!nama)return;
+   const s=ss.find(x=>nis&&nis!=='-'&&low(x.nis)===nis&&(!nama||low(x.nama)===nama))||ss.find(x=>nama&&low(x.nama)===nama);
+   if(!s){miss.push(row[iM]||row[iN]);return}
+   cols.forEach(([i,m])=>{const t=String(row[i]).trim().replace(',','.');if(!t)return;const n=Number(t);if(!(n>=0&&n<=100)){bad++;return}db.nilai[s.id+'|'+m.id]={v:Math.round(n)};ok++})});
+  save();err=(ok?ok+' nilai tersimpan dari '+f.name+'.':'Belum ada nilai yang masuk: kolom mata pelajaran di '+f.name+' terbaca kosong. Isi nilainya, simpan file, lalu pilih file yang sudah disimpan itu.')+(miss.length?' Santri tidak ditemukan: '+miss.join(', ')+'.':'')+(bad?' '+bad+' sel dilewati karena bukan angka 0–100.':'')}
+ catch(e){err='File tidak dapat dibaca.'}
+ render()};r.readAsArrayBuffer(f)}
+function importXlsx(f){if(!f)return;if(!window.XLSX){err='Pustaka Excel belum termuat. Periksa koneksi lalu coba lagi.';return render()}
+ const r=new FileReader();r.onload=()=>{try{
+  const wb=XLSX.read(r.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames.includes('legger')?'legger':wb.SheetNames[0]],a=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
+  const nm=a.slice(7).map(x=>x[37]&&x[38]?[String(x[38]).trim(),String(x[37]).trim()]:null).filter(Boolean);
+  const kls=String((a[3]||[])[2]||'Kelas').trim(),e0=a.findIndex((x,i)=>i>6&&x[0]==='جملة'),end=e0<0?a.length:e0;
+  const d=seed();d.santri=[];d.mapel=[];d.nilai={};d.kelas=[kls];d.kelasAr={[kls]:kls};d.users=db.users.map(u=>u.role==='wali'?{...u,kelas:kls}:u);d.cfg={...db.cfg};
+  nm.forEach((n,i)=>d.santri.push({id:'s'+i,nis:'',nama:n[0],ar:n[1],kelas:kls}));
+  let g='',gl='';a.slice(7,end).forEach(x=>{const sc=nm.map((_,i)=>x[3+i]);
+   if(sc.some(v=>typeof v==='number')){const id='m'+d.mapel.length,n=String(x[1]).trim();d.mapel.push({id,grup:typeof x[0]==='number'?g:'',gl:typeof x[0]==='number'?gl:'',lbl:typeof x[0]==='number'?'':String(x[0]??''),ar:n,nama:n,guru:'',kelas:[kls],kkm:80});sc.forEach((v,i)=>{if(typeof v==='number')d.nilai['s'+i+'|'+id]={v}})}
+   else if(x[1]){g=String(x[1]).trim();gl=String(x[0]??'')}});
+  const t=(i,j)=>{const v=(a[i]||[])[j];return v==null?'':String(v).trim()};Object.assign(d.cfg,{legAr:t(0,0),legJ:t(1,0),legT:t(2,0),smt:t(3,4)||'Ganjil',kamad:t(39,3),nip:t(40,3),wakur:t(39,23)});const w2=wb.Sheets[wb.SheetNames[1]];if(w2&&w2.A39&&w2.A39.v)d.cfg.kepala=String(w2.A39.v).trim();
+  if(!nm.length||!d.mapel.length)throw 0;
+  db=d;save();st={};err='Berhasil: '+nm.length+' santri dan '+d.mapel.length+' mata pelajaran diimpor ke kelas '+kls+'. '}catch(x){err='Berkas tidak sesuai format legger. Pastikan ada sheet legger dengan nama santri di kolom AL dan AM.'}
+  render()};r.readAsArrayBuffer(f)}
+function render(){document.getElementById('app').innerHTML=me?shell():login()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=id=>document.getElementById(id).value.trim();
+ if(a==='demo'){document.getElementById('lu').value=b.dataset.u;document.getElementById('lp').value=b.dataset.p;return}
+ if(a==='cetak'||a==='cetakLg')return cetak(b,a==='cetakLg');
+ if(a==='tpl')return template();
+ if(a==='sah'||a==='batal'||a==='sahSemua'){if(me.role!=='admin')return;db.sah=db.sah||{};if(a==='batal')delete db.sah[b.dataset.id];else db.santri.filter(s=>a==='sah'?s.id===b.dataset.id:s.kelas===st.rk).forEach(s=>db.sah[s.id]=hash(paper(s)))}
+ if(a==='logout'){me=null;st={};err='';return render()}
+ if(a==='goRapor'){st.rk=b.dataset.k;st.rs=b.dataset.id;tab='rapor';return render()}
+ if(a==='tab'){tab=b.dataset.t;err='';return render()}
+ if(a==='del'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Yakin hapus?';return}
+  const t=b.dataset.t,id=b.dataset.id;
+  if(t==='santri')db.santri=db.santri.filter(x=>x.id!==id);
+  if(t==='mapel')db.mapel=db.mapel.filter(x=>x.id!==id);
+  if(t==='user'){db.users=db.users.filter(x=>x.id!==id);db.mapel.forEach(m=>{if(m.guru===id)m.guru=''})}
+  save();return render()}
+ if(a==='addSantri'){if(!v('f-nama'))return;db.santri.push({id:uid(),nis:v('f-nis')||'-',nama:v('f-nama'),kelas:v('f-kelas'),ar:v('f-ar')})}
+ if(a==='addMapel'){const ks=[me.kelas];if(!v('f-mn'))return;db.mapel.push({id:uid(),nama:v('f-mn'),ar:v('f-ma'),grup:v('f-mk'),guru:'',kelas:ks,kkm:+v('f-kkm')||80})}
+ if(a==='addUser'){err='';const u=v('f-uu');if(!v('f-un')||!u||!v('f-up'))err='Isi nama, nama pengguna, dan kata sandi.';else if(db.users.some(x=>x.u===u))err='Nama pengguna sudah dipakai.';
+  if(err)return render();db.users.push({id:uid(),nama:v('f-un'),u,p:v('f-up'),role:v('f-ur'),kelas:v('f-ur')==='admin'?'':v('f-uk')})}
+ if(a==='addKelas'){const k=v('f-kn');if(!k||db.kelas.includes(k))return;db.kelas.push(k);(db.kelasAr=db.kelasAr||{})[k]=v('f-kar')}
+ if(a==='reset'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Yakin reset?';return}db=seed()}
+ save();render()});
+document.addEventListener('submit',e=>{if(e.target.id!=='lf')return;e.preventDefault();
+ const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value,f=db.users.find(x=>x.u===u&&x.p===p);
+ if(!f){err='Nama pengguna atau kata sandi salah.';return render()}
+ me=f;err='';tab='';st={};render()});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.n){const n=clip(t.value);if(n==null)delete db.nilai[d.n];else db.nilai[d.n]={v:n};document.getElementById('pr-'+d.n).textContent=pred(n);save()}
+ if(d.w){(db.wali[d.w]=db.wali[d.w]||{})[d.f]=t.type==='number'?Math.max(0,+t.value||0):t.value;save()}
+ if(d.c){db.cfg[d.c]=t.value;save()}});
+document.addEventListener('change',e=>{const d=e.target.dataset;
+ if(d.logo){const f=e.target.files[0];if(!f||f.size>400000)return;const r=new FileReader();r.onload=()=>{db.cfg[d.logo]=r.result;save();render()};r.readAsDataURL(f)}
+ else if(d.lg){const x=e.target.value;(db.nilai[d.lg]=db.nilai[d.lg]||{}).v=x===''?null:Math.max(0,Math.min(100,+x));save();render()}
+ else if(d.nf){importNilai(e.target.files[0])}
+ else if(d.kkm){db.mapel.find(x=>x.id===d.kkm).kkm=clip(e.target.value)??80;save()}
+ else if(d.kar){(db.kelasAr=db.kelasAr||{})[d.kar]=e.target.value.trim();save()}
+ else if(d.imp){importXlsx(e.target.files[0])}
+ else if(d.mg){db.mapel.find(x=>x.id===d.mg).guru=e.target.value;save()}
+ else if(d.sel){err='';st[d.sel]=e.target.value;render()}
+ else if(d.w){(db.wali[d.w]=db.wali[d.w]||{})[d.f]=e.target.value;save()}});
+render();
+</script></body></html>
