@@ -229,7 +229,7 @@ const app=initializeApp(cfg),auth=getAuth(app),fs=getFirestore(app),auth2=getAut
 const mail=u=>u.includes('@')?u.toLowerCase():u.toLowerCase().replace(/\s+/g,'')+DOM,kid=k=>encodeURIComponent(k),copy=o=>JSON.parse(JSON.stringify(o));
 let stop=[],ready={},remote={},last={},users={},main=null;
 const fail=e=>{err='Gagal terhubung ke database: '+(e.code||e.message);me=null;render()};
-const master=()=>{const{logo1,logo2,...c}=db.cfg;return JSON.stringify({cfg:c,kelas:db.kelas,kelasAr:db.kelasAr||{},santri:db.santri,mapel:db.mapel,sah:db.sah||{}})};
+const master=()=>{const{logo1,logo2,...c}=db.cfg;return JSON.stringify({cfg:c,kelas:db.kelas,kelasAr:db.kelasAr||{},santri:db.santri,mapel:db.mapel,sah:db.sah||{},vii:db.seedVII?1:0})};
 const group=()=>{const g={};db.kelas.forEach(k=>g[kid(k)]={});db.santri.forEach(s=>{for(const m of db.mapel){const key=s.id+'|'+m.id;if(db.nilai[key]&&db.nilai[key].v!=null)(g[kid(s.kelas)]=g[kid(s.kelas)]||{})[key]={v:db.nilai[key].v}}});return g};
 const bad=e=>alert('Perubahan tidak tersimpan: '+(e.code||e.message));
 save=()=>{if(!me||!ready.all)return;
@@ -247,12 +247,13 @@ function apply(u){
  if(!(ready.main&&ready.users&&ready.nilai))return;
  const admin=u.email===ADMIN;
  if(main){Object.assign(db,{kelas:main.kelas,kelasAr:main.kelasAr,santri:main.santri,mapel:main.mapel,sah:main.sah});db.cfg={...main.cfg,logo1:last.logo1||'',logo2:last.logo2||''};db.nilai={};Object.values(remote).forEach(n=>Object.assign(db.nilai,copy(n)))}
+ let migr=false;if(main){db.seedVII=!!main.vii;if(!db.seedVII){addVII(db);migr=true}}
  db.users=Object.entries(users).map(([id,d])=>({id,...d}));
  let mine=db.users.find(x=>x.id===u.uid),fresh=false;
  if(!mine&&admin){mine={id:u.uid,nama:'Administrator',u:'admin',role:'admin',kelas:''};db.users.push(mine);fresh=true}
  if(!mine){err='Akun ini belum terdaftar. Hubungi admin.';return signOut(auth)}
  if(!main&&mine.role!=='admin'){err='Data belum disiapkan. Admin harus masuk lebih dulu.';return signOut(auth)}
- me=mine;ready.all=true;if(!main){main={...JSON.parse(master())};save()}else if(fresh)save();draw()}
+ me=mine;ready.all=true;if(!main){main={...JSON.parse(master())};save()}else if(fresh||migr)save();draw()}
 onAuthStateChanged(auth,u=>{stop.forEach(f=>f());stop=[];ready={};remote={};last={};users={};main=null;
  if(!u){me=null;st={};return render()}
  const opt={includeMetadataChanges:true};
