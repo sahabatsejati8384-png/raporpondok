@@ -112,7 +112,7 @@ set(){const c=db.cfg,f=(k,l)=>`<div><label>${l}</label><input data-c="${k}" valu
 nilai(){const kl=cls(),ms=db.mapel.filter(m=>m.kelas.includes(kl)),ss=db.santri.filter(x=>x.kelas===kl);
  if(!ms.length||!ss.length)return (me.role==='admin'?`<div class="box"><label>Kelas</label><select data-sel="kls">${opts(db.kelas,kl)}</select></div>`:'')+`<div class="box"><h3>Data belum lengkap</h3><p class="muted">Kelas ${esc(kl)} belum punya santri atau mata pelajaran. Admin dapat menambahkannya.</p></div>`;
  if(!ms.some(m=>m.id===st.nm))st.nm=ms[0].id;const m=ms.find(x=>x.id===st.nm);
- const nv=st.nv||'lg',top=`<div class="box"><div class="grid">${me.role==='admin'?`<div><label>Kelas</label><select data-sel="kls">${opts(db.kelas,kl)}</select></div>`:''}<div><label>Tampilan</label><select data-sel="nv">${opts([['lg','Format legger (semua mapel)'],['mp','Per mata pelajaran']],nv)}</select></div><div><label>Impor dari file Excel</label><input type="file" accept=".xlsx,.csv" data-nf="1"></div><div style="display:flex;align-items:end"><button class="btn ghost" data-a="tplLg">Unduh template legger</button></div><p class="muted">${err?esc(err)+' ':''}${nv==='lg'?'Isi nilai langsung di tabel legger. Tersimpan otomatis. Jumlah, rata-rata, dan peringkat dihitung otomatis.':'Isi satu nilai per santri. KKM '+m.kkm+'. Tersimpan otomatis.'}</p></div></div>`;
+ const nv=st.nv||'lg',top=`<div class="box"><div class="grid">${me.role==='admin'?`<div><label>Kelas</label><select data-sel="kls">${opts(db.kelas,kl)}</select></div>`:''}<div><label>Tampilan</label><select data-sel="nv">${opts([['lg','Format legger (semua mapel)'],['mp','Per mata pelajaran']],nv)}</select></div><p class="muted">${err?esc(err)+' ':''}${nv==='lg'?'Isi nilai langsung di tabel legger. Tersimpan otomatis. Jumlah, rata-rata, dan peringkat dihitung otomatis.':'Isi satu nilai per santri. KKM '+m.kkm+'. Tersimpan otomatis.'}</p></div></div>`;
  if(nv==='lg')return top+lgGrid(kl,true);
  return top+`<div class="box"><div class="grid"><div><label>Mata pelajaran</label><select data-sel="nm">${opts(ms.map(x=>[x.id,nm2(x)]),st.nm)}</select></div><p class="muted">Isi satu nilai per santri. KKM ${m.kkm}. Tersimpan otomatis.</p></div></div>
 <div class="box scroll"><table><tr><th>Santri</th><th>Nilai</th><th>Predikat</th></tr>${ss.map(x=>{const k=x.id+'|'+m.id,n=na(db.nilai[k]);return `<tr><td>${esc(x.nama)}</td><td><input type="number" min="0" max="100" data-n="${k}" value="${n??''}"></td><td id="pr-${k}">${pred(n)}</td></tr>`}).join('')}</table></div>`},
@@ -233,7 +233,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='demo'){document.getElementById('lu').value=b.dataset.u;document.getElementById('lp').value=b.dataset.p;return}
  if(a==='cetak'||a==='cetakLg')return cetak(b,a==='cetakLg');
  if(a==='tpl')return template();
- if(a==='tplLg'&&me.role==='wali')return templateLg();
+ 
  if(a==='tplBaru')return templateBaru();
  if(a==='sah'||a==='batal'||a==='sahSemua'){if(me.role!=='admin')return;db.sah=db.sah||{};if(a==='batal')delete db.sah[b.dataset.id];else db.santri.filter(s=>a==='sah'?s.id===b.dataset.id:s.kelas===st.rk).forEach(s=>db.sah[s.id]=hash(paper(s)))}
  if(a==='logout')return window.fbLogout();
@@ -263,8 +263,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 document.addEventListener('change',e=>{const d=e.target.dataset;
  if(d.logo){const f=e.target.files[0];if(!f||f.size>400000)return;const r=new FileReader();r.onload=()=>{db.cfg[d.logo]=r.result;save();render()};r.readAsDataURL(f)}
  else if(d.lg&&me.role==='wali'){const x=e.target.value;(db.nilai[d.lg]=db.nilai[d.lg]||{}).v=x===''?null:Math.max(0,Math.min(100,+x));save();setTimeout(()=>{const f=document.activeElement,key=f&&f.dataset&&f.dataset.lg;render();if(key){const el=document.querySelector('[data-lg="'+key+'"]');if(el){el.focus();if(el.select)el.select()}}},0)}
- else if(d.nf&&me.role==='wali'){importNilai(e.target.files[0])}
- else if(d.nk){importBaru(e.target.files[0])}
+  else if(d.nk){importBaru(e.target.files[0])}
  else if(d.kkm){db.mapel.find(x=>x.id===d.kkm).kkm=clip(e.target.value)??80;save()}
  else if(d.kar){(db.kelasAr=db.kelasAr||{})[d.kar]=e.target.value.trim();save()}
  else if(d.imp){importXlsx(e.target.files[0])}
