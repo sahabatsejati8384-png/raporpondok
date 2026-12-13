@@ -294,7 +294,11 @@ save=()=>{if(!me||!ready.all)return;
  for(const l of['logo1','logo2'])if((db.cfg[l]||'')!==(last[l]||'')){last[l]=db.cfg[l];setDoc(doc(fs,'app',l),{d:db.cfg[l]||''}).catch(bad)}
  const now={};for(const u of db.users){const{id,p,...d}=u;d.kelasId=d.kelas?kid(d.kelas):'';now[id]=d;if(JSON.stringify(d)!==JSON.stringify(users[id]))setDoc(doc(fs,'users',id),d).catch(bad)}
  for(const id in users)if(!now[id])deleteDoc(doc(fs,'users',id)).catch(bad);users=now};
-const draw=()=>{const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&a.type!=='file'))return;if([...document.querySelectorAll('input[id^="f-"]')].some(i=>i.value))return;render()};
+let picking=false;
+document.addEventListener('click',e=>{if(e.target.type==='file'){picking=true;setTimeout(()=>{picking=false},120000)}},true);
+document.addEventListener('change',()=>{picking=false},true);
+document.addEventListener('cancel',()=>{picking=false},true);
+const draw=()=>{if(picking)return;const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&a.type!=='file'))return;if([...document.querySelectorAll('input[id^="f-"]')].some(i=>i.value))return;render()};
 document.addEventListener('focusout',()=>setTimeout(()=>{if(me)draw()},150));
 function apply(u){
  if(!(ready.main&&ready.users&&ready.nilai))return;
