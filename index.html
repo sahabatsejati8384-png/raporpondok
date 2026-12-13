@@ -107,6 +107,7 @@ pengguna(){return `<div class="box"><h3>Tambah akun</h3><div class="grid"><div><
 <div class="box scroll"><h3>Daftar akun</h3><table><tr><th>Nama</th><th>Pengguna</th><th>Peran</th><th></th></tr>${db.users.map(u=>`<tr><td>${esc(u.nama)}</td><td>${esc(u.u)}</td><td><span class="pill">${ROLE[u.role]}${u.kelas?' '+esc(u.kelas):''}</span></td><td>${u.id===me.id?'':delBtn('user',u.id)}</td></tr>`).join('')}</table></div>`},
 set(){const c=db.cfg,f=(k,l)=>`<div><label>${l}</label><input data-c="${k}" value="${esc(c[k])}"></div>`;return `<div class="box"><h3>Identitas rapor</h3><div class="grid">${f('majelis','Nama majelis (kop)')}${f('pondok','Nama pesantren (Latin)')}${f('pondokAr','Nama pesantren (Arab)')}${f('kota','Kota / provinsi')}${f('alamat','Alamat')}${f('ta','Tahun ajaran (tampil di rapor)')}${f('kepala','Nama mudir (Arab)')}${f('tempat','Tempat rapor (Arab)')}${f('tgl','Tanggal rapor (Arab)')}${f('smt','Semester (legger)')}${f('legAr','Judul legger: nama Arab')}${f('legJ','Judul legger: baris 2')}${f('legT','Judul legger: baris 3')}${f('kamad','Kepala madrasah (legger)')}${f('nip','NIP kepala madrasah')}${f('wakur','Wakil bidang kurikulum (legger)')}</div><div class="grid" style="margin-top:10px"><div><label>Logo kiri (maks. 400 KB)</label><input type="file" accept="image/*" data-logo="logo1"></div><div><label>Logo kanan (maks. 400 KB)</label><input type="file" accept="image/*" data-logo="logo2"></div></div><p class="muted" style="margin-top:8px">Perubahan tersimpan otomatis.</p></div>
 <div class="box"><h3>Kelas</h3><div class="grid" style="margin-bottom:10px">${db.kelas.map(k=>`<div><label>${esc(k)}: tulisan di rapor</label><input dir="auto" data-kar="${esc(k)}" value="${esc((db.kelasAr||{})[k]||'')}" placeholder="${esc(k)}"></div>`).join('')}</div><div class="grid"><div><label>Nama kelas baru</label><input id="f-kn"></div><div><label>Nama kelas (Arab)</label><input id="f-kar" dir="rtl"></div><button class="btn" data-a="addKelas">Tambah kelas</button></div></div>
+<div class="box"><h3>Kelas baru dari template legger</h3><p class="muted" style="margin-bottom:8px">Unduh template kosong, isi nama kelas, nama santri, mata pelajaran, dan nilai, lalu pilih file yang sudah diisi. Kelas, santri, dan mata pelajaran dibuat otomatis tanpa menghapus data yang ada.</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" data-a="tplBaru">Unduh template legger kosong</button><input type="file" accept=".xlsx" data-nk="1"></div>${err?`<p class="muted" style="margin-top:8px">${esc(err)}</p>`:''}</div>
 <div class="box"><h3>Impor dari legger Excel</h3><p class="muted" style="margin-bottom:8px">Pilih berkas .xlsx berformat legger (sheet “legger”: mata pelajaran di baris, santri di kolom). Semua data santri, mata pelajaran, dan nilai akan diganti. Berkas dibaca di perangkat ini dan tidak diunggah.</p><input type="file" accept=".xlsx" data-imp="1"><p class="muted" style="margin-top:8px">${esc(err)}</p></div>`},
 nilai(){const kl=cls(),ms=db.mapel.filter(m=>m.kelas.includes(kl)),ss=db.santri.filter(x=>x.kelas===kl);
  if(!ms.length||!ss.length)return (me.role==='admin'?`<div class="box"><label>Kelas</label><select data-sel="kls">${opts(db.kelas,kl)}</select></div>`:'')+`<div class="box"><h3>Data belum lengkap</h3><p class="muted">Kelas ${esc(kl)} belum punya santri atau mata pelajaran. Admin dapat menambahkannya.</p></div>`;
@@ -184,6 +185,35 @@ async function templateLg(){if(!window.XLSX){err='Pustaka Excel belum termuat.';
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'legger');const filename='template-legger-'+kl.replace(/\W+/g,'-')+'.xlsx';
  try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename,data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])})}else XLSX.writeFile(wb,filename)}
  catch(e){err='Template tidak jadi diunduh.';render()}}
+async function templateBaru(){if(!window.XLSX){err='Pustaka Excel belum termuat.';return render()}
+ const NS=40,NM=15,n=4+NS,line={style:'thin',color:{rgb:'808080'}};
+ const rows=[['TEMPLATE LEGGER KELAS BARU'],['Kelas','','(isi nama kelas, contoh: VII.Excelent.Putra)'],['Kelas (Arab)','','(boleh dikosongkan)'],['Isi nama santri di baris judul (Latin di baris atas, Arab di baris bawah), mata pelajaran di kolom kiri, lalu nilai 0–100 di kotak. Baris atau kolom yang kosong dilewati.'],
+  ['No','Mata Pelajaran','Mata Pelajaran (Arab)','KKM',...Array(NS).fill('')],['','','','Nama Arab santri',...Array(NS).fill('')],
+  ...Array.from({length:NM},(_,i)=>[i+1,'','',80,...Array(NS).fill('')])];
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:5},{wch:28},{wch:22},{wch:16},...Array(NS).fill({wch:16})];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}},{s:{r:3,c:0},e:{r:3,c:12}}];
+ for(let r=0;r<rows.length;r++)for(let i=0;i<n;i++){const ref=XLSX.utils.encode_cell({r,c:i});if(!ws[ref]){if(r<4)continue;ws[ref]={t:'s',v:''}}
+  const c=ws[ref];if(r===0){c.s={font:{bold:true,sz:15},alignment:{horizontal:'left'}};continue}if(r<4){if(i===0)c.s={font:{bold:r<3,italic:r===3}};else if(i===1&&r<3)c.s={border:{top:line,bottom:line,left:line,right:line},fill:{fgColor:{rgb:'FFF7D6'}}};else c.s={font:{italic:true,color:{rgb:'808080'}}};continue}
+  c.s={border:{top:line,bottom:line,left:line,right:line},alignment:{vertical:'center',horizontal:r>5&&i===1?'left':'center',wrapText:r<6}};
+  if(r<6){c.s.font={bold:true,color:{rgb:'FFFFFF'}};c.s.fill={fgColor:{rgb:'0F5552'}}}else if(i<4)c.s.fill={fgColor:{rgb:'EEF3F2'}}}
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'legger');const filename='template-legger-kelas-baru.xlsx';
+ try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename,data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])})}else XLSX.writeFile(wb,filename)}
+ catch(e){err='Template tidak jadi diunduh.';render()}}
+function importBaru(f){if(!f)return;if(me.role!=='admin')return;if(!window.XLSX){err='Pustaka Excel belum termuat.';return render()}
+ const r=new FileReader();r.onload=()=>{try{
+  const wb=XLSX.read(r.result,{type:'array'}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames.includes('legger')?'legger':wb.SheetNames[0]],{header:1,defval:''}),t=x=>String(x??'').trim();
+  const kls=t((a[1]||[])[1]),kar=t((a[2]||[])[1]);if(!kls)throw'Isi nama kelas di sel B2 template.';
+  const hr=a.findIndex(row=>t(row[0]).toLowerCase()==='no'&&/mata/i.test(t(row[1])));if(hr<0)throw'Baris judul tidak ditemukan. Gunakan template dari aplikasi.';
+  const H=a[hr],A=a[hr+1]||[],cols=[];for(let i=4;i<H.length;i++)if(t(H[i])||t(A[i]))cols.push([i,t(H[i])||t(A[i]),t(A[i])]);
+  if(!cols.length)throw'Belum ada nama santri di baris judul.';
+  if(!db.kelas.includes(kls)){db.kelas.push(kls);(db.kelasAr=db.kelasAr||{})[kls]=kar}
+  const ids={};let ns=0,nmap=0,ok=0,bad=0;
+  cols.forEach(([i,nama,ar])=>{let s=db.santri.find(x=>x.kelas===kls&&x.nama.toLowerCase()===nama.toLowerCase());if(!s){s={id:uid(),nis:'',nama,ar,kelas:kls};db.santri.push(s);ns++}else if(ar&&!s.ar)s.ar=ar;ids[i]=s});
+  a.slice(hr+2).forEach(row=>{const nama=t(row[1]);if(!nama)return;
+   let m=db.mapel.find(x=>(x.nama||'').toLowerCase()===nama.toLowerCase()&&x.kelas.includes(kls));
+   if(!m){m=db.mapel.find(x=>(x.nama||'').toLowerCase()===nama.toLowerCase());if(m)m.kelas.push(kls);else{m={id:uid(),nama,ar:t(row[2]),grup:'',guru:'',kelas:[kls],kkm:clip(row[3])??80};db.mapel.push(m);nmap++}}
+   cols.forEach(([i])=>{const v=t(row[i]).replace(',','.');if(!v)return;const n=Number(v);if(!(n>=0&&n<=100)){bad++;return}db.nilai[ids[i].id+'|'+m.id]={v:Math.round(n)};ok++})});
+  save();st.kls=kls;err='✓ Kelas '+kls+': '+ns+' santri baru, '+nmap+' mata pelajaran baru, '+ok+' nilai masuk.'+(bad?' '+bad+' sel dilewati karena bukan angka 0–100.':'')
+ }catch(e){err=typeof e==='string'?e:'File tidak dapat dibaca. Gunakan template dari aplikasi.'}render()};r.readAsArrayBuffer(f)}
 function importXlsx(f){if(!f)return;if(!window.XLSX){err='Pustaka Excel belum termuat. Periksa koneksi lalu coba lagi.';return render()}
  const r=new FileReader();r.onload=()=>{try{
   const wb=XLSX.read(r.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames.includes('legger')?'legger':wb.SheetNames[0]],a=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
@@ -204,6 +234,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='cetak'||a==='cetakLg')return cetak(b,a==='cetakLg');
  if(a==='tpl')return template();
  if(a==='tplLg')return templateLg();
+ if(a==='tplBaru')return templateBaru();
  if(a==='sah'||a==='batal'||a==='sahSemua'){if(me.role!=='admin')return;db.sah=db.sah||{};if(a==='batal')delete db.sah[b.dataset.id];else db.santri.filter(s=>a==='sah'?s.id===b.dataset.id:s.kelas===st.rk).forEach(s=>db.sah[s.id]=hash(paper(s)))}
  if(a==='logout')return window.fbLogout();
  if(a==='goRapor'){st.rk=b.dataset.k;st.rs=b.dataset.id;tab='rapor';return render()}
@@ -233,6 +264,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset;
  if(d.logo){const f=e.target.files[0];if(!f||f.size>400000)return;const r=new FileReader();r.onload=()=>{db.cfg[d.logo]=r.result;save();render()};r.readAsDataURL(f)}
  else if(d.lg){const x=e.target.value;(db.nilai[d.lg]=db.nilai[d.lg]||{}).v=x===''?null:Math.max(0,Math.min(100,+x));save();setTimeout(()=>{const f=document.activeElement,key=f&&f.dataset&&f.dataset.lg;render();if(key){const el=document.querySelector('[data-lg="'+key+'"]');if(el){el.focus();if(el.select)el.select()}}},0)}
  else if(d.nf){importNilai(e.target.files[0])}
+ else if(d.nk){importBaru(e.target.files[0])}
  else if(d.kkm){db.mapel.find(x=>x.id===d.kkm).kkm=clip(e.target.value)??80;save()}
  else if(d.kar){(db.kelasAr=db.kelasAr||{})[d.kar]=e.target.value.trim();save()}
  else if(d.imp){importXlsx(e.target.files[0])}
