@@ -82,7 +82,7 @@ const lgGrid=(k,edit)=>{
  const foot=(l,f)=>`<tr><td colspan="2" class="sticky" dir="rtl"><b>${l}</b></td>${ss.map((s,i)=>`<td><b>${f(i)}</b></td>`).join('')}</tr>`;
  const hd=ss.map(s=>`<th><button class="btn ghost nm" title="${esc(s.nama)}" data-a="goRapor" data-k="${esc(s.kelas)}" data-id="${s.id}">${esc(s.ar||s.nama)}</button></th>`).join('');
   return `<div class="box scroll lg"><table dir="rtl"><tr><th></th><th></th>${ss.map(s=>`<th class="ln">${esc(s.nama)}</th>`).join('')}</tr><tr><th>No</th><th class="sticky" style="text-align:center">Mata Pelajaran</th>${hd}</tr><tr><th></th><th></th>${ss.map(()=>'<th>Kog</th>').join('')}</tr>${body}${foot('جملة',i=>T[i])}${foot('معدل',i=>Math.round(A[i]))}${foot('مستوا',i=>A.filter(x=>x>A[i]+1e-9).length+1)}</table></div>`};
-const TABS={admin:[['nilai','Input Nilai'],['legger','Legger'],['rapor','Rapor'],['santri','Santri'],['mapel','Mapel & KKM'],['pengguna','Wali Kelas'],['set','Pengaturan']],wali:[['nilai','Input Nilai'],['legger','Legger'],['rapor','Rapor']]};
+const TABS={admin:[['legger','Legger'],['rapor','Rapor'],['santri','Santri'],['mapel','Mapel & KKM'],['pengguna','Wali Kelas'],['set','Pengaturan']],wali:[['nilai','Input Nilai'],['legger','Legger'],['rapor','Rapor']]};
 const na=v=>!v||v.v==null||v.v===''?null:+v.v;
 const pred=n=>n==null?'-':n>=90?'Mumtaz':n>=80?'Jayyid Jiddan':n>=70?'Jayyid':'Maqbul';
 const uname=id=>(db.users.find(u=>u.id===id)||{}).nama||'-';
@@ -95,7 +95,7 @@ const nm2=m=>m.nama||m.ar,clip=x=>x===''?null:Math.max(0,Math.min(100,Math.round
 function login(){return `<div class="login"><div class="box"><h2>Rapor Pondok</h2><p class="muted">Masuk sebagai admin atau wali kelas.</p><form id="lf" style="margin-top:14px;display:grid;gap:10px"><div><label for="lu">Nama pengguna</label><input id="lu" autocomplete="username" required></div><div><label for="lp">Kata sandi</label><input id="lp" type="password" autocomplete="current-password" required></div><button class="btn">Masuk</button></form><div class="err">${esc(err)}</div></div></div>`}
 
 function shell(){const tabs=TABS[me.role];if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
- return `<header class="top noprint"><div class="brand"><b>Rapor Pondok</b><small>${esc(db.cfg.pondok)} · versi 13 Des</small></div><div class="who"><span>${esc(me.nama)}<em>${ROLE[me.role]}${me.kelas?' · '+esc(me.kelas):''}</em></span><button class="btn ghost" data-a="logout">Keluar</button></div></header><nav class="tabs noprint">${tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-a="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav><main>${['nilai','kelas','santri','mapel'].includes(tab)?pick():''}${V[tab]()}</main>`}
+ return `<header class="top noprint"><div class="brand"><b>Rapor Pondok</b><small>${esc(db.cfg.pondok)} · versi 13 Des</small></div><div class="who"><span>${esc(me.nama)}<em>${ROLE[me.role]}${me.kelas?' · '+esc(me.kelas):''}</em></span><button class="btn ghost" data-a="logout">Keluar</button></div></header><nav class="tabs noprint">${tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-a="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav><main>${['kelas','santri','mapel'].includes(tab)?pick():''}${V[tab]()}</main>`}
 
 const delBtn=(t,id)=>`<button class="btn del" data-a="del" data-t="${t}" data-id="${id}">Hapus</button>`;
 const V={
@@ -233,7 +233,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='demo'){document.getElementById('lu').value=b.dataset.u;document.getElementById('lp').value=b.dataset.p;return}
  if(a==='cetak'||a==='cetakLg')return cetak(b,a==='cetakLg');
  if(a==='tpl')return template();
- if(a==='tplLg')return templateLg();
+ if(a==='tplLg'&&me.role==='wali')return templateLg();
  if(a==='tplBaru')return templateBaru();
  if(a==='sah'||a==='batal'||a==='sahSemua'){if(me.role!=='admin')return;db.sah=db.sah||{};if(a==='batal')delete db.sah[b.dataset.id];else db.santri.filter(s=>a==='sah'?s.id===b.dataset.id:s.kelas===st.rk).forEach(s=>db.sah[s.id]=hash(paper(s)))}
  if(a==='logout')return window.fbLogout();
@@ -257,13 +257,13 @@ document.addEventListener('submit',e=>{if(e.target.id!=='lf')return;e.preventDef
  if(!window.fbLogin){err='Firebase belum termuat. Periksa internet lalu coba lagi.';return render()}
  window.fbLogin(document.getElementById('lu').value.trim(),document.getElementById('lp').value)});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
- if(d.n){const n=clip(t.value);if(n==null)delete db.nilai[d.n];else db.nilai[d.n]={v:n};document.getElementById('pr-'+d.n).textContent=pred(n);save()}
+ if(d.n&&me.role==='wali'){const n=clip(t.value);if(n==null)delete db.nilai[d.n];else db.nilai[d.n]={v:n};document.getElementById('pr-'+d.n).textContent=pred(n);save()}
  if(d.w){(db.wali[d.w]=db.wali[d.w]||{})[d.f]=t.type==='number'?Math.max(0,+t.value||0):t.value;save()}
  if(d.c){db.cfg[d.c]=t.value;save()}});
 document.addEventListener('change',e=>{const d=e.target.dataset;
  if(d.logo){const f=e.target.files[0];if(!f||f.size>400000)return;const r=new FileReader();r.onload=()=>{db.cfg[d.logo]=r.result;save();render()};r.readAsDataURL(f)}
- else if(d.lg){const x=e.target.value;(db.nilai[d.lg]=db.nilai[d.lg]||{}).v=x===''?null:Math.max(0,Math.min(100,+x));save();setTimeout(()=>{const f=document.activeElement,key=f&&f.dataset&&f.dataset.lg;render();if(key){const el=document.querySelector('[data-lg="'+key+'"]');if(el){el.focus();if(el.select)el.select()}}},0)}
- else if(d.nf){importNilai(e.target.files[0])}
+ else if(d.lg&&me.role==='wali'){const x=e.target.value;(db.nilai[d.lg]=db.nilai[d.lg]||{}).v=x===''?null:Math.max(0,Math.min(100,+x));save();setTimeout(()=>{const f=document.activeElement,key=f&&f.dataset&&f.dataset.lg;render();if(key){const el=document.querySelector('[data-lg="'+key+'"]');if(el){el.focus();if(el.select)el.select()}}},0)}
+ else if(d.nf&&me.role==='wali'){importNilai(e.target.files[0])}
  else if(d.nk){importBaru(e.target.files[0])}
  else if(d.kkm){db.mapel.find(x=>x.id===d.kkm).kkm=clip(e.target.value)??80;save()}
  else if(d.kar){(db.kelasAr=db.kelasAr||{})[d.kar]=e.target.value.trim();save()}
